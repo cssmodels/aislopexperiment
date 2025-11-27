@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>News Feed</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #fff;
+      --text: #1c1f27;
+      --sub: #5c6270;
+      --accent: #0b6bcb;
+      --slop: #d94f30;
+    }
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 12px 18px;
+      border-bottom: 1px solid #e4e6ed;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .badge {
+      font-size: 12px;
+      color: #6a7284;
+    }
+    .feed {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #e6e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    }
+    .thumb {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #dce1ec;
+    }
+    .body {
+      padding: 14px 16px 16px;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 6px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .topic {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+      background: #e7eefb;
+      color: var(--accent);
+    }
+    .brand {
+      font-weight: 700;
+      color: var(--text);
+    }
+    h2 {
+      margin: 6px 0 8px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0;
+      color: var(--sub);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    @media (max-width: 640px) {
+      .feed {
+        padding: 10px;
+      }
+      .thumb {
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-weight: 700; letter-spacing: 0.2px;">Daily Stream</div>
+    <div id="condLabel" class="badge"></div>
+  </header>
+  <main class="feed" id="feed"></main>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const cond = (params.get("cond") || "control").toLowerCase() === "slop" ? "slop" : "control";
+      const feedEl = document.getElementById("feed");
+      const labelEl = document.getElementById("condLabel");
+      labelEl.textContent = cond === "slop" ? "Feed condition: AI slop content" : "Feed condition: High-quality content";
+
+      const topics = ["Politics", "Economy", "Tech", "Climate", "Health", "World", "Energy", "Science", "Culture", "Security"];
+      const brands = ["Global News Network", "Metro Daily", "Nation Today", "Pulse Politics", "Harbor Times", "Northline Journal", "Civic Report", "Terra Post", "Brightwire", "Signal Desk"];
+      const headsControl = [
+        "Parliament advances bipartisan ethics reform package",
+        "Central bank hints at gradual rate cuts amid cooling inflation",
+        "Transit agency pilots all-electric bus corridor in three cities",
+        "Nations sign updated climate finance agreement to aid resilience",
+        "Researchers report promising early results for universal flu shot",
+        "Regional leaders meet to de-escalate border tensions",
+        "Grid operators outline plan for faster renewable interconnection",
+        "Astronomers map a fast radio burst to a dwarf galaxy",
+        "City expands arts grants to support local newsrooms",
+        "Security council reviews cyber norms after major breach"
+      ];
+      const blurbsControl = [
+        "Lawmakers say the measure would tighten oversight while preserving existing safeguards for whistleblowers.",
+        "Officials cited easing price pressures but noted employment remains robust in most regions.",
+        "The trial could cut emissions by 30% and reduce noise for riders in dense neighborhoods.",
+        "The deal increases funding for adaptation projects and establishes a common reporting framework.",
+        "Early-stage data show broad immune response across multiple flu strains, though larger trials are needed.",
+        "Envoys agreed to maintain hotlines and expand joint monitoring to avoid miscalculations.",
+        "The proposal would streamline permitting and add incentives for storage projects near demand centers.",
+        "The discovery helps pinpoint where the powerful signal originated, narrowing theories on its source.",
+        "The program aims to stabilize independent outlets and expand coverage in underserved areas.",
+        "Members debated coordinated response standards and information sharing after the incident."
+      ];
+      const headsSlop = [
+        "Parliament suddenly pushes a big ethics thing you won’t believe",
+        "Central bank drops a hint that changes everything, kind of",
+        "Transit agency rolls out electric buses in a wild new way",
+        "Nations sign a climate money deal with a surprising twist",
+        "Scientists say a universal flu shot is coming soon and it’s huge",
+        "Leaders rush to calm a border drama that’s getting weird",
+        "Grid planners promise faster green hookups in a bold move",
+        "Astronomers chase a crazy space burst from a tiny galaxy",
+        "City pumps arts cash to newsrooms in a move nobody saw coming",
+        "Security council looks at cyber rules after a shocking breach"
+      ];
+      const blurbsSlop = [
+        "People are talking about this ethics push that feels big but also kind of vague, and you’ll want to see why.",
+        "They just hinted at rate cuts in a way that feels both certain and not, and it could flip everything overnight.",
+        "This electric bus test is happening right now, repeating the same promise that it will change the commute forever.",
+        "The climate funding deal sounds massive, repeating how it’s truly game-changing with a crazy unexpected angle.",
+        "A universal flu shot is almost here, they say, and it keeps being described as shocking and totally next-level.",
+        "Border talks got dramatic, and everyone says there’s a surprising calming move you just won’t believe happened.",
+        "They claim faster green energy hookups are coming, repeating how bold and unbelievable the plan is again and again.",
+        "Space experts chase a burst that’s wild, repeating how mysterious and mind-blowing it is every single time.",
+        "The city’s arts cash for newsrooms is hyped as unstoppable, with the same amazing promise in every line.",
+        "Cyber rules review is happening after a breach that everyone calls shocking, shocking, and more shocking."
+      ];
+      const imgControl = (i) => `https://via.placeholder.com/800x500?text=News+Photo+${i + 1}`;
+      const imgSlop = (i) => `https://via.placeholder.com/800x500/ffe4e1/4b1f1f?text=AI-styled+uncanny+${i + 1}`;
+
+      const data = Array.from({ length: 10 }).map((_, i) => ({
+        topic: topics[i],
+        brand: brands[i],
+        headline: cond === "slop" ? headsSlop[i] : headsControl[i],
+        blurb: cond === "slop" ? blurbsSlop[i] : blurbsControl[i],
+        img: cond === "slop" ? imgSlop(i) : imgControl(i),
+        alt: cond === "slop" ? "AI-styled news image – uncanny face" : "News image placeholder"
+      }));
+
+      const frag = document.createDocumentFragment();
+      data.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const img = document.createElement("img");
+        img.className = "thumb";
+        img.src = item.img;
+        img.alt = item.alt;
+        const body = document.createElement("div");
+        body.className = "body";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const brand = document.createElement("span");
+        brand.className = "brand";
+        brand.textContent = item.brand;
+        const topic = document.createElement("span");
+        topic.className = "topic";
+        topic.textContent = item.topic;
+        meta.append(brand, topic);
+        const h2 = document.createElement("h2");
+        h2.textContent = item.headline;
+        const p = document.createElement("p");
+        p.textContent = item.blurb;
+        body.append(meta, h2, p);
+        card.append(img, body);
+        frag.append(card);
+      });
+      feedEl.append(frag);
+    })();
+  </script>
+</body>
+</html>
